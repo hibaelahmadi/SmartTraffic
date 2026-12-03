@@ -1,4 +1,4 @@
-package model.vehicle;
+package com.smarttraffic.model.vehicle;
 
 public abstract class Vehicle {
 
