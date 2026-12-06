@@ -1,8 +1,8 @@
 package model.light;
 
-import common.Direction;
-import common.IntersectionState;
-import common.LightState;
+import com.smarttraffic.common.Direction;
+import com.smarttraffic.common.IntersectionState;
+import com.smarttraffic.common.LightState;
 
 import java.util.EnumMap;
 import java.util.Map;

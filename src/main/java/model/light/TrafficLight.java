@@ -1,7 +1,7 @@
 package model.light;
 
-import common.Direction;
-import common.LightState;
+import com.smarttraffic.common.Direction;
+import com.smarttraffic.common.LightState;
 
 /**
  * Un feu de circulation : une direction, un état et un chronomètre interne.

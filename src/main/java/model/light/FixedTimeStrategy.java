@@ -1,9 +1,9 @@
 package model.light;
 
-import common.Direction;
-import common.IntersectionState;
-import common.LightState;
-import common.TrafficStrategy;
+import com.smarttraffic.common.Direction;
+import com.smarttraffic.common.IntersectionState;
+import com.smarttraffic.common.LightState;
+import com.smarttraffic.common.TrafficStrategy;
 
 /** Mode classique : durées fixes, indépendantes du nombre de voitures (sauf priorité ambulance). */
 public class FixedTimeStrategy implements TrafficStrategy {

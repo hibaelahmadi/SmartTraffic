@@ -1,6 +1,6 @@
 package model.light;
 
-import common.Direction;
+import com.smarttraffic.common.Direction;
 
 /** Un axe de l'intersection : Nord/Sud ou Est/Ouest. */
 public enum Axis {

@@ -2,9 +2,9 @@ package model.light;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import common.Direction;
-import common.LightState;
-import common.TrafficStrategy;
+import com.smarttraffic.common.Direction;
+import com.smarttraffic.common.LightState;
+import com.smarttraffic.common.TrafficStrategy;
 import org.junit.jupiter.api.Test;
 
 class FixedTimeStrategyTest {

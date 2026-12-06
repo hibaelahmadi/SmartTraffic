@@ -2,8 +2,8 @@ package model.light;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import common.Direction;
-import common.LightState;
+import com.smarttraffic.common.Direction;
+import com.smarttraffic.common.LightState;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
