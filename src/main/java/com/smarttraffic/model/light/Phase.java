@@ -1,4 +1,4 @@
-package model.light;
+package com.smarttraffic.model.light;
 
 /** Les quatre phases du cycle d'une intersection. */
 public enum Phase {

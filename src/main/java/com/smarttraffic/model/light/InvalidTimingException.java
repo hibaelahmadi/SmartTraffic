@@ -1,4 +1,4 @@
-package model.light;
+package com.smarttraffic.model.light;
 
 /** Lancée quand une durée de feu est invalide (négative, nulle ou non finie). */
 public class InvalidTimingException extends IllegalArgumentException {

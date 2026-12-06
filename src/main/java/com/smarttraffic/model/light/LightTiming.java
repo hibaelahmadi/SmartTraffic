@@ -1,4 +1,4 @@
-package model.light;
+package com.smarttraffic.model.light;
 
 /**
  * Durées d'un cycle de feux, en secondes.

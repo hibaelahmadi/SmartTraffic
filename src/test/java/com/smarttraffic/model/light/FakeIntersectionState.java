@@ -1,4 +1,4 @@
-package model.light;
+package com.smarttraffic.model.light;
 
 import com.smarttraffic.common.Direction;
 import com.smarttraffic.common.IntersectionState;
