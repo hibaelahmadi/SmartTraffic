@@ -1,4 +1,4 @@
-package com.smarttraffic.model.light;
+package com.smarttraffic.com.smarttraffic.model.light;
 
 import static org.junit.jupiter.api.Assertions.*;
 
