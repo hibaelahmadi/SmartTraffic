@@ -8,10 +8,18 @@ public class Route {
 
     private final List<Road> roads;
 
+    /**
+     * Crée un itinéraire.
+     *
+     * @param roads les routes à suivre, dans l'ordre
+     */
     public Route(List<Road> roads) {
         this.roads = List.copyOf(roads); // copie non modifiable
     }
 
+    /**
+     * @return la liste non modifiable des routes
+     */
     public List<Road> getRoads() {
         return roads;
     }

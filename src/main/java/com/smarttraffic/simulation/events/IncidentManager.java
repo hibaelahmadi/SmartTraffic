@@ -12,18 +12,33 @@ public class IncidentManager {
     private final double probabilityPerSecond;
     private final List<Incident> incidents = new ArrayList<>();
 
+    /**
+     * Crée le gestionnaire.
+     *
+     * @param city                 ville concernée
+     * @param random               générateur à graine fixe
+     * @param probabilityPerSecond probabilité d'un nouvel incident par seconde
+     */
     public IncidentManager(City city, Random random, double probabilityPerSecond) {
         this.city = city;
         this.random = random;
         this.probabilityPerSecond = probabilityPerSecond;
     }
 
-    /** Déclenchement manuel. */
+    /**
+     * Déclenche un incident manuellement.
+     *
+     * @param incident incident à ajouter
+     */
     public void add(Incident incident) {
         incidents.add(incident);
     }
 
-    /** Appelée à chaque tick. */
+    /**
+     * Met à jour les incidents et peut en créer un. À appeler à chaque tick.
+     *
+     * @param dt temps écoulé en secondes
+     */
     public void update(double dt) {
         for (Incident incident : incidents) {
             incident.update(dt);
@@ -44,10 +59,12 @@ public class IncidentManager {
         return new Incident(type, road, duration, speedFactor);
     }
 
+    /** @return la liste non modifiable des incidents actifs */
     public List<Incident> getIncidents() {
         return Collections.unmodifiableList(incidents);
     }
 
+    /** @return les routes actuellement fermées */
     public Set<Road> getBlockedRoads() {
         Set<Road> blocked = new HashSet<>();
         for (Incident incident : incidents) {
@@ -58,7 +75,10 @@ public class IncidentManager {
         return blocked;
     }
 
-    /** 1 = vitesse normale, 0 = route fermée. */
+    /**
+     * @param road route à vérifier
+     * @return 1 pour une vitesse normale, 0 pour une route fermée
+     */
     public double getSpeedFactor(Road road) {
         double factor = 1;
         for (Incident incident : incidents) {
