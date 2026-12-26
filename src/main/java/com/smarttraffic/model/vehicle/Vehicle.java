@@ -1,5 +1,7 @@
 package com.smarttraffic.model.vehicle;
-
+import com.smarttraffic.common.Direction;
+import com.smarttraffic.common.LightState;
+import com.smarttraffic.common.TrafficStrategy;
 
 public abstract class Vehicle {
 
@@ -13,7 +15,8 @@ public abstract class Vehicle {
     protected final double maxBrake;
     protected final double length;
     protected State state = State.ARRETE;
-    protected double waitTime;      
+    protected double waitTime;  
+    protected Direction approachDirection; // côté d'où le véhicule arrive à l'intersection
 
     protected Vehicle leader;       
     protected double distanceToRedLight = Double.POSITIVE_INFINITY; 
@@ -53,6 +56,29 @@ public abstract class Vehicle {
     /** Distance jusqu'au feu rouge devant (Double.POSITIVE_INFINITY si vert). */
     public void setDistanceToRedLight(double distance) {
         this.distanceToRedLight = distance;
+    }
+    public void setApproachDirection(Direction direction) {
+        this.approachDirection = direction;
+    }
+
+    public Direction getApproachDirection() {
+        return approachDirection;
+    }
+
+    /**
+     * Lit le feu de l'intersection devant le véhicule.
+     * @param strategy stratégie de feux de l'intersection (classique ou intelligente)
+     * @param distanceToStopLine distance jusqu'à la ligne d'arrêt (en mètres)
+     */
+    public void updateLight(TrafficStrategy strategy, double distanceToStopLine) {
+        if (strategy == null || approachDirection == null) {
+            distanceToRedLight = Double.POSITIVE_INFINITY;
+            return;
+        }
+        LightState light = strategy.getStateFor(approachDirection);
+        distanceToRedLight = (light == LightState.VERT)
+                ? Double.POSITIVE_INFINITY
+                : distanceToStopLine;
     }
 
     /** Freine si l'obstacle (leader ou feu rouge) est plus près que la distance de sécurité. */
