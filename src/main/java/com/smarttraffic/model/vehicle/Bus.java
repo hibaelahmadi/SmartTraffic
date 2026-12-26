@@ -1,6 +1,10 @@
 package com.smarttraffic.model.vehicle;
 
 public class Bus extends Vehicle {
+	/**
+	 * Bus : plus lent et plus long qu'une voiture, avec des passagers (capacité 60).
+	 * Peut s'arrêter à un arrêt pendant une durée donnée avant de repartir.
+	 */
 
     private final int capacity = 60;
     private int passengers;

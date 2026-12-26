@@ -1,6 +1,11 @@
 package com.smarttraffic.model.vehicle;
 
 public class Ambulance extends Vehicle {
+	/**
+	 * Ambulance : véhicule prioritaire, plus rapide qu'une voiture.
+	 * Expose isPriority() pour que les feux (P3, P4) lui donnent le vert.
+	 * Elle respecte toujours la distance de sécurité.
+	 */
 
     private boolean sirenOn = true;
 
