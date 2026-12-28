@@ -1,0 +1,11 @@
+.side-panel {
+    -fx-padding: 16;
+    -fx-background-color: #f7f8f7;
+    -fx-border-color: #c9d1c9;
+    -fx-border-width: 0 0 0 1;
+}
+.clock {
+    -fx-font-size: 36;
+    -fx-font-weight: bold;
+    -fx-text-fill: #23282f;
+}
