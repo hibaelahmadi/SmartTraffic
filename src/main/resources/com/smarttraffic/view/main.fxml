@@ -16,14 +16,20 @@
         </Pane>
     </center>
     <right>
-        <VBox styleClass="side-panel" spacing="10" prefWidth="240" fillWidth="true">
+        <VBox styleClass="side-panel" spacing="7" prefWidth="240" fillWidth="true">
             <Label fx:id="timeLabel" styleClass="clock"/>
             <Label fx:id="statusLabel"/>
+            <Label text="Mode des feux"/>
+            <ComboBox fx:id="modeBox" onAction="#onModeChanged" maxWidth="Infinity"/>
             <Button text="Démarrer" onAction="#onStart" maxWidth="Infinity"/>
             <Button text="Pause" onAction="#onPause" maxWidth="Infinity"/>
             <Button text="Réinitialiser" onAction="#onReset" maxWidth="Infinity"/>
             <Label text="Vitesse"/>
             <ComboBox fx:id="speedBox" onAction="#onSpeedChanged" maxWidth="Infinity"/>
+            <Label fx:id="kpiLabel"/>
+            <Label fx:id="queueLabel"/>
+            <Button fx:id="compareButton" text="Comparer les deux modes" onAction="#onCompare" maxWidth="Infinity"/>
+            <Button text="Exporter en CSV" onAction="#onExport" maxWidth="Infinity"/>
         </VBox>
     </right>
 </BorderPane>

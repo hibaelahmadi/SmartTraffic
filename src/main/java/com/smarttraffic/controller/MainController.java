@@ -1,17 +1,35 @@
 package com.smarttraffic.controller;
 
 import com.smarttraffic.com.smarttraffic.model.light.FixedTimeStrategy; // même import que ComparisonDemo
+import com.smarttraffic.ai.SmartStrategy;
+import com.smarttraffic.common.Direction;
+import com.smarttraffic.common.IntersectionState;
 import com.smarttraffic.common.LightState;
+import com.smarttraffic.common.TrafficStrategy;
 import com.smarttraffic.model.city.City;
 import com.smarttraffic.model.city.Intersection;
 import com.smarttraffic.model.city.Road;
 import com.smarttraffic.model.city.TestCities;
 import com.smarttraffic.simulation.CityTrafficWorld;
+import com.smarttraffic.simulation.ComparisonResult;
+import com.smarttraffic.simulation.ComparisonRunner;
+import com.smarttraffic.simulation.SimulationStats;
 import com.smarttraffic.simulation.SimulationConfig;
 import com.smarttraffic.simulation.SimulationEngine;
 import com.smarttraffic.simulation.SimulationSnapshot;
 import com.smarttraffic.simulation.VehicleView;
 import javafx.animation.AnimationTimer;
+import javafx.concurrent.Task;
+import javafx.scene.Scene;
+import javafx.scene.chart.LineChart;
+import javafx.scene.chart.NumberAxis;
+import javafx.scene.chart.XYChart;
+import javafx.scene.control.Button;
+import javafx.stage.FileChooser;
+import javafx.stage.Stage;
+import java.io.File;
+import java.util.List;
+import java.util.function.Supplier;
 import javafx.fxml.FXML;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
@@ -32,6 +50,11 @@ public class MainController {
     @FXML private Label timeLabel;
     @FXML private Label statusLabel;
 
+    @FXML private ComboBox<String> modeBox;
+    @FXML private Label kpiLabel;
+    @FXML private Label queueLabel;
+    @FXML private Button compareButton;
+
     private City city;
     private SimulationEngine engine;
     private double scale;
@@ -41,9 +64,9 @@ public class MainController {
     @FXML
     private void initialize() {
         city = TestCities.simpleCrossroad();
-        engine = new SimulationEngine(
-                new SimulationConfig(42, city, "classique", FixedTimeStrategy::new),
-                CityTrafficWorld.factory(0.32, 3.0));
+        modeBox.getItems().addAll("Classique", "Intelligent");
+        modeBox.setValue("Classique");
+        engine = createEngine();
 
         speedBox.getItems().addAll(1, 2, 5);
         speedBox.setValue(1);
@@ -93,6 +116,113 @@ public class MainController {
         engine.setSpeed(speedBox.getValue());
     }
 
+    private SimulationConfig baseConfig() {
+        return new SimulationConfig(42, city, "classique", FixedTimeStrategy::new);
+    }
+
+    private SimulationEngine createEngine() {
+        Supplier<TrafficStrategy> strategy = "Intelligent".equals(modeBox.getValue())
+                ? SmartStrategy::new : FixedTimeStrategy::new;
+        return new SimulationEngine(baseConfig().withStrategy(modeBox.getValue(), strategy),
+                CityTrafficWorld.factory(0.32, 3.0));
+    }
+
+    /** Changer de mode repart de zéro, pour comparer à conditions égales. */
+    @FXML
+    private void onModeChanged() {
+        engine = createEngine();
+        engine.setSpeed(speedBox.getValue());
+        refresh();
+    }
+
+    @FXML
+    private void onExport() {
+        engine.pause();
+        refresh();
+        FileChooser chooser = new FileChooser();
+        chooser.setInitialFileName("kpi-" + modeBox.getValue().toLowerCase() + ".csv");
+        File file = chooser.showSaveDialog(mapCanvas.getScene().getWindow());
+        if (file != null) {
+            try {
+                engine.exportCsv(file.toPath());
+            } catch (RuntimeException e) {
+                statusLabel.setText("Échec de l'export : " + e.getMessage());
+            }
+        }
+    }
+
+    /** Simule une heure dans chaque mode, en arrière-plan pour ne pas figer la fenêtre. */
+    @FXML
+    private void onCompare() {
+        SimulationConfig base = baseConfig();
+        Task<ComparisonResult> task = new Task<>() {
+            @Override
+            protected ComparisonResult call() {
+                return ComparisonRunner.compare(base, CityTrafficWorld.factory(0.32, 3.0),
+                        FixedTimeStrategy::new, SmartStrategy::new, 3600);
+            }
+        };
+        compareButton.setDisable(true);
+        task.setOnSucceeded(e -> {
+            compareButton.setDisable(false);
+            showComparison(task.getValue());
+        });
+        task.setOnFailed(e -> {
+            compareButton.setDisable(false);
+            task.getException().printStackTrace();
+            statusLabel.setText("Échec de la comparaison");
+        });
+        Thread thread = new Thread(task);
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    private void showComparison(ComparisonResult result) {
+        NumberAxis x = new NumberAxis();
+        x.setLabel("Temps simulé (min)");
+        NumberAxis y = new NumberAxis();
+        y.setLabel("Attente moyenne (s)");
+        LineChart<Number, Number> chart = new LineChart<>(x, y);
+        chart.setCreateSymbols(false);
+        chart.setTitle(String.format("Gain du mode intelligent : %+.0f %%",
+                result.waitImprovementPercent()));
+        chart.getData().add(series("Classique", result.classicHistory()));
+        chart.getData().add(series("Intelligent", result.smartHistory()));
+        Stage stage = new Stage();
+        stage.setTitle("Comparaison (1 h simulée, même graine)");
+        stage.setScene(new Scene(chart, 800, 500));
+        stage.show();
+    }
+
+    private XYChart.Series<Number, Number> series(String name, List<SimulationStats> history) {
+        XYChart.Series<Number, Number> series = new XYChart.Series<>();
+        series.setName(name);
+        for (SimulationStats s : history) {
+            series.getData().add(new XYChart.Data<>(s.timeSeconds() / 60, s.avgWaitSeconds()));
+        }
+        return series;
+    }
+
+    private void showStats(SimulationSnapshot snapshot) {
+        SimulationStats s = snapshot.stats();
+        kpiLabel.setText(String.format(
+                "Véhicules actifs : %d%nArrivés : %d%nAttente moyenne : %.1f s%n"
+                        + "Attente maximale : %.0f s%nFile maximale : %d%n"
+                        + "Débit : %.1f véh/min%nAttente ambulances : %.1f s",
+                s.active(), s.arrived(), s.avgWaitSeconds(), s.maxWaitSeconds(),
+                s.maxQueueLength(), s.throughputPerMinute(), s.avgAmbulanceWait()));
+
+        StringBuilder queues = new StringBuilder("En attente par côté :");
+        for (Direction d : Direction.values()) {
+            int count = 0;
+            for (IntersectionState state : snapshot.intersectionStates().values()) {
+                count += state.getWaitingCount(d);
+            }
+            queues.append(String.format("%n%s : %d", d, count));
+        }
+        queueLabel.setText(queues.toString());
+    }
+
     private void refresh() {
         SimulationSnapshot snapshot = engine.getSnapshot();
         timeLabel.setText(snapshot.time());
@@ -102,6 +232,7 @@ public class MainController {
             case PAUSED -> "En pause";
             case FINISHED -> "Terminée";
         });
+        showStats(snapshot);
         draw(snapshot);
     }
 
@@ -139,6 +270,13 @@ public class MainController {
         });
     }
 
+    /** Raccourcit le dessin aux carrefours à feux, pour que les files s'arrêtent avant. */
+    private double drawnDistance(Road road, double position) {
+        double start = road.getFrom().getIncomingRoads().size() >= 3 ? 22 : 0;
+        double end = road.getTo().getIncomingRoads().size() >= 3 ? 22 : 0;
+        return start + position * (road.getLength() - start - end) / road.getLength();
+    }
+
     /** Calcule l'échelle pour que toute la ville tienne dans le canvas. */
     private void fitCity(double w, double h) {
         double minX = city.getIntersections().stream().mapToDouble(Intersection::getX).min().orElse(0);
@@ -174,9 +312,5 @@ public class MainController {
             case ROUGE -> Color.web("#e03131");
         };
     }
-    private double drawnDistance(Road road, double position) {
-        double start = road.getFrom().getIncomingRoads().size() >= 3 ? 22 : 0;
-        double end = road.getTo().getIncomingRoads().size() >= 3 ? 22 : 0;
-        return start + position * (road.getLength() - start - end) / road.getLength();
-    }
 }
+
