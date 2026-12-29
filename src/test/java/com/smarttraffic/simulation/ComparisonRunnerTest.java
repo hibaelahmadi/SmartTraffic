@@ -1,9 +1,11 @@
+
 package com.smarttraffic.simulation;
 
 import com.smarttraffic.ai.SmartStrategy;
-import com.smarttraffic.com.smarttraffic.model.light.FixedTimeStrategy;
+import com.smarttraffic.model.light.FixedTimeStrategy;
 import com.smarttraffic.model.city.City;
 import com.smarttraffic.model.city.TestCities;
+
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -13,6 +15,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class ComparisonRunnerTest {
 
     private final City city = TestCities.simpleCrossroad();
+
     private final SimulationConfig base = new SimulationConfig(42, city, "base", FixedTimeStrategy::new);
 
     @Test
@@ -63,4 +66,5 @@ class ComparisonRunnerTest {
         assertFalse(r.classicHistory().isEmpty());
         assertFalse(r.smartHistory().isEmpty());
     }
+
 }
