@@ -1,7 +1,7 @@
 package com.smarttraffic.simulation.demo;
 
+import com.smarttraffic.model.light.FixedTimeStrategy;
 import com.smarttraffic.ai.SmartStrategy;
-import com.smarttraffic.com.smarttraffic.model.light.FixedTimeStrategy; // package de P3 tel qu'il est aujourd'hui
 import com.smarttraffic.model.city.TestCities;
 import com.smarttraffic.simulation.ComparisonResult;
 import com.smarttraffic.simulation.CityTrafficWorld;

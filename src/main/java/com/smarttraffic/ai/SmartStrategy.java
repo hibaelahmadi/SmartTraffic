@@ -4,6 +4,7 @@ import com.smarttraffic.common.Direction;
 import com.smarttraffic.common.IntersectionState;
 import com.smarttraffic.common.LightState;
 import com.smarttraffic.common.TrafficStrategy;
+import com.smarttraffic.intelligent.learning.TrafficAction;
 
 import java.util.Objects;
 
@@ -26,6 +27,16 @@ public final class SmartStrategy implements TrafficStrategy {
     private double plannedGreen;
     private double northSouthShare = 0.5;
     private Direction ambulanceGreen;
+    private final TrafficLearningPolicy learningPolicy;
+
+    public SmartStrategy() {
+        this(null);
+    }
+
+    /** Active la politique apprise lorsqu'elle connaît l'état observé. */
+    public SmartStrategy(TrafficLearningPolicy learningPolicy) {
+        this.learningPolicy = learningPolicy;
+    }
 
     /**
      * Avance le cycle avec la photographie fournie par le moteur.
@@ -45,7 +56,7 @@ public final class SmartStrategy implements TrafficStrategy {
         northSouthShare += weight * (targetShare - northSouthShare);
         if (!initialized) {
             initialized = true;
-            plannedGreen = greenDuration(northSouth);
+            plannedGreen = plannedDuration(northSouth, state);
         }
 
         Direction ambulance = state != null && state.hasAmbulanceApproaching()
@@ -56,7 +67,7 @@ public final class SmartStrategy implements TrafficStrategy {
         }
         if (ambulanceGreen != null) {
             ambulanceGreen = null;
-            plannedGreen = greenDuration(northSouth);
+            plannedGreen = plannedDuration(northSouth, state);
         }
 
         double duration = green ? Math.max(elapsed, effectiveGreen(state, northSouth, plannedGreen)) : ORANGE;
@@ -66,16 +77,16 @@ public final class SmartStrategy implements TrafficStrategy {
             return;
         }
         dt -= remaining;
-        nextPhase();
+        nextPhase(state);
 
         // Sur ce tick les scores et les attentes de la photographie restent constants.
-        double cycle = effectiveGreen(state, true, greenDuration(true))
-                + effectiveGreen(state, false, greenDuration(false)) + 2 * ORANGE;
+        double cycle = effectiveGreen(state, true, plannedDuration(true, state))
+                + effectiveGreen(state, false, plannedDuration(false, state)) + 2 * ORANGE;
         dt %= cycle;
         duration = green ? effectiveGreen(state, northSouth, plannedGreen) : ORANGE;
         while (dt >= duration) {
             dt -= duration;
-            nextPhase();
+            nextPhase(state);
             duration = green ? effectiveGreen(state, northSouth, plannedGreen) : ORANGE;
         }
         elapsed = dt;
@@ -112,10 +123,10 @@ public final class SmartStrategy implements TrafficStrategy {
         elapsed = 0;
     }
 
-    private void nextPhase() {
+    private void nextPhase(IntersectionState state) {
         if (!green) {
             northSouth = !northSouth;
-            plannedGreen = greenDuration(northSouth);
+            plannedGreen = plannedDuration(northSouth, state);
         }
         green = !green;
         elapsed = 0;
@@ -124,6 +135,16 @@ public final class SmartStrategy implements TrafficStrategy {
     private double greenDuration(boolean axis) {
         double share = axis ? northSouthShare : 1 - northSouthShare;
         return MIN_GREEN + (MAX_GREEN - MIN_GREEN) * share;
+    }
+
+    private double plannedDuration(boolean axis, IntersectionState state) {
+        if (learningPolicy != null) {
+            var action = learningPolicy.choose(state, axis);
+            if (action.isPresent()) {
+                return action.get() == TrafficAction.KEEP_PHASE ? MAX_GREEN : MIN_GREEN;
+            }
+        }
+        return greenDuration(axis);
     }
 
     private static double effectiveGreen(IntersectionState state, boolean axis, double planned) {
