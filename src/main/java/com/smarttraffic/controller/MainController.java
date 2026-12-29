@@ -1,5 +1,7 @@
 package com.smarttraffic.controller;
 
+import com.smarttraffic.model.vehicle.Bus;
+import com.smarttraffic.simulation.TrackedVehicle;
 import com.smarttraffic.com.smarttraffic.model.light.FixedTimeStrategy; // même import que ComparisonDemo
 import com.smarttraffic.ai.SmartStrategy;
 import com.smarttraffic.common.Direction;
@@ -312,7 +314,10 @@ public class MainController {
             if (!v.hasArrived()) {
                 double[] p = point(v.getCurrentRoad(),
                         drawnDistance(v.getCurrentRoad(), v.getPositionOnRoad()), LANE_OFFSET);
-                dot(g, p, 5, v.isAmbulance() ? Color.web("#e5484d") : Color.web("#7cc4ff"));
+                boolean bus = v instanceof TrackedVehicle tv && tv.getVehicle() instanceof Bus;
+                Color vehicleColor = v.isAmbulance() ? Color.web("#e5484d")
+                        : bus ? Color.web("#9b5de5") : Color.web("#7cc4ff");
+                dot(g, p, bus ? 7 : 5, vehicleColor);
             }
         }
         g.setFill(Color.web("#23282f"));
