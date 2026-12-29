@@ -3,6 +3,8 @@ package com.smarttraffic.ai;
 import com.smarttraffic.common.Direction;
 import com.smarttraffic.common.IntersectionState;
 import com.smarttraffic.common.TrafficStrategy;
+import com.smarttraffic.intelligent.learning.QLearningAgent;
+import com.smarttraffic.intelligent.learning.TrafficAction;
 import org.junit.jupiter.api.Test;
 
 import static com.smarttraffic.common.Direction.*;
@@ -95,6 +97,36 @@ class SmartStrategyTest {
         assertThrows(IllegalArgumentException.class, () -> strategy.update(null, -1));
         assertThrows(IllegalArgumentException.class, () -> strategy.update(null, Double.NaN));
         assertThrows(IllegalArgumentException.class, () -> strategy.update(null, Double.POSITIVE_INFINITY));
+    }
+
+    @Test
+    void learnedChangeShortensGreenAfterMinimum() {
+        var state = new Snapshot(NORD, 20, 100, 0, null);
+        var agent = new QLearningAgent();
+        var policy = new TrafficLearningPolicy(agent);
+        agent.setQValue(policy.observe(state, true), TrafficAction.REQUEST_PHASE_CHANGE, 1);
+        TrafficStrategy strategy = new SmartStrategy(policy);
+
+        strategy.update(state, 14);
+        assertEquals(VERT, strategy.getStateFor(NORD));
+        strategy.update(state, 1);
+        assertEquals(ORANGE, strategy.getStateFor(NORD));
+        assertEquals(ROUGE, strategy.getStateFor(EST));
+        strategy.update(state, 5);
+        assertEquals(VERT, strategy.getStateFor(EST));
+    }
+
+    @Test
+    void learningUsesWaitingTimeReductionAndSeparatesAxes() {
+        var before = new Snapshot(NORD, 20, 100, 0, null);
+        var after = new Snapshot(NORD, 10, 40, 0, null);
+        var agent = new QLearningAgent();
+        var policy = new TrafficLearningPolicy(agent);
+
+        policy.learn(before, true, TrafficAction.KEEP_PHASE, after, false, 0.5, 0.9);
+
+        assertEquals(30.0, agent.getQValue(policy.observe(before, true), TrafficAction.KEEP_PHASE));
+        assertTrue(policy.choose(before, false).isEmpty());
     }
 
     private record Snapshot(Direction queue, int count, double totalWait, double maxWait,
