@@ -2,7 +2,7 @@ package com.smarttraffic.controller;
 
 import com.smarttraffic.model.vehicle.Bus;
 import com.smarttraffic.simulation.TrackedVehicle;
-import com.smarttraffic.com.smarttraffic.model.light.FixedTimeStrategy; // même import que ComparisonDemo
+import com.smarttraffic.model.light.FixedTimeStrategy;
 import com.smarttraffic.ai.SmartStrategy;
 import com.smarttraffic.common.Direction;
 import com.smarttraffic.common.IntersectionState;
