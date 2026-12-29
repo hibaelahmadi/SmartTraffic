@@ -18,6 +18,8 @@ import com.smarttraffic.simulation.SimulationConfig;
 import com.smarttraffic.simulation.SimulationEngine;
 import com.smarttraffic.simulation.SimulationSnapshot;
 import com.smarttraffic.simulation.VehicleView;
+import com.smarttraffic.simulation.events.Incident;
+import com.smarttraffic.simulation.events.IncidentType;
 import javafx.animation.AnimationTimer;
 import javafx.concurrent.Task;
 import javafx.scene.Scene;
@@ -55,6 +57,8 @@ public class MainController {
     @FXML private Label queueLabel;
     @FXML private Button compareButton;
 
+    private IncidentType pendingType; // incident à placer au prochain clic
+
     private City city;
     private SimulationEngine engine;
     private double scale;
@@ -67,6 +71,7 @@ public class MainController {
         modeBox.getItems().addAll("Classique", "Intelligent");
         modeBox.setValue("Classique");
         engine = createEngine();
+        mapCanvas.setOnMouseClicked(e -> placeIncident(e.getX(), e.getY()));
 
         speedBox.getItems().addAll(1, 2, 5);
         speedBox.setValue(1);
@@ -114,6 +119,47 @@ public class MainController {
     @FXML
     private void onSpeedChanged() {
         engine.setSpeed(speedBox.getValue());
+    }
+
+    @FXML
+    private void onAccident() {
+        pendingType = IncidentType.ACCIDENT;
+        statusLabel.setText("Cliquez sur une voie : accident");
+    }
+
+    @FXML
+    private void onWorks() {
+        pendingType = IncidentType.TRAVAUX;
+        statusLabel.setText("Cliquez sur une voie : travaux");
+    }
+
+    /** Ajoute l'incident choisi sur la voie la plus proche du clic. */
+    private void placeIncident(double x, double y) {
+        if (pendingType == null) {
+            return;
+        }
+        Road nearest = null;
+        double best = 2 * LANE_OFFSET * scale; // tolérance autour de la voie
+        for (Road road : city.getRoads()) {
+            double[] a = point(road, 0, LANE_OFFSET);
+            double[] b = point(road, road.getLength(), LANE_OFFSET);
+            double dx = b[0] - a[0];
+            double dy = b[1] - a[1];
+            double t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy)));
+            double distance = Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy);
+            if (distance < best) {
+                best = distance;
+                nearest = road;
+            }
+        }
+        if (nearest == null) {
+            return;
+        }
+        boolean works = pendingType == IncidentType.TRAVAUX;
+        engine.getIncidentManager().add(
+                new Incident(pendingType, nearest, works ? 120 : 60, works ? 0.5 : 0));
+        pendingType = null;
+        refresh();
     }
 
     private SimulationConfig baseConfig() {
@@ -253,6 +299,15 @@ public class MainController {
             g.strokeLine(a[0], a[1], b[0], b[1]);
         }
 
+        for (Incident incident : snapshot.incidents()) {
+            Road road = incident.getRoad();
+            double[] a = point(road, 0, LANE_OFFSET);
+            double[] b = point(road, road.getLength(), LANE_OFFSET);
+            g.setStroke(Color.web(incident.closesRoad() ? "#e03131" : "#f59f00", 0.6));
+            g.setLineWidth(1.5 * LANE_OFFSET * scale);
+            g.strokeLine(a[0], a[1], b[0], b[1]);
+        }
+
         for (VehicleView v : snapshot.vehicles()) {
             if (!v.hasArrived()) {
                 double[] p = point(v.getCurrentRoad(),
@@ -260,7 +315,14 @@ public class MainController {
                 dot(g, p, 5, v.isAmbulance() ? Color.web("#e5484d") : Color.web("#7cc4ff"));
             }
         }
-
+        g.setFill(Color.web("#23282f"));
+        g.setFont(javafx.scene.text.Font.font(14));
+        for (Incident incident : snapshot.incidents()) {
+            Road road = incident.getRoad();
+            double[] p = point(road, road.getLength() / 2, 3 * LANE_OFFSET);
+            g.fillText(incident.closesRoad() ? "Accident : fermée" : "Travaux : vitesse ÷ 2",
+                    p[0], p[1]);
+        }
         snapshot.lights().forEach((intersection, states) -> {
             for (Road road : intersection.getIncomingRoads()) {
                 LightState state = states.get(intersection.getDirectionOf(road));

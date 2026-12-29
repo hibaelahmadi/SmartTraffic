@@ -26,6 +26,8 @@
             <Button text="Réinitialiser" onAction="#onReset" maxWidth="Infinity"/>
             <Label text="Vitesse"/>
             <ComboBox fx:id="speedBox" onAction="#onSpeedChanged" maxWidth="Infinity"/>
+            <Button text="Ajouter un accident" onAction="#onAccident" maxWidth="Infinity"/>
+            <Button text="Ajouter des travaux" onAction="#onWorks" maxWidth="Infinity"/>
             <Label fx:id="kpiLabel"/>
             <Label fx:id="queueLabel"/>
             <Button fx:id="compareButton" text="Comparer les deux modes" onAction="#onCompare" maxWidth="Infinity"/>
