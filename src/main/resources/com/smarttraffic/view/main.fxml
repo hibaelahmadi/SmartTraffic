@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.canvas.Canvas?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.smarttraffic.controller.MainController">
+    <center>
+        <Pane fx:id="mapPane" minWidth="0" minHeight="0">
+            <Canvas fx:id="mapCanvas"/>
+        </Pane>
+    </center>
+    <right>
+        <VBox styleClass="side-panel" spacing="7" prefWidth="240" fillWidth="true">
+            <Label fx:id="timeLabel" styleClass="clock"/>
+            <Label fx:id="statusLabel"/>
+            <Label text="Mode des feux"/>
+            <ComboBox fx:id="modeBox" onAction="#onModeChanged" maxWidth="Infinity"/>
+            <Button text="Démarrer" onAction="#onStart" maxWidth="Infinity"/>
+            <Button text="Pause" onAction="#onPause" maxWidth="Infinity"/>
+            <Button text="Réinitialiser" onAction="#onReset" maxWidth="Infinity"/>
+            <Label text="Vitesse"/>
+            <ComboBox fx:id="speedBox" onAction="#onSpeedChanged" maxWidth="Infinity"/>
+            <Button text="Ajouter un accident" onAction="#onAccident" maxWidth="Infinity"/>
+            <Button text="Ajouter des travaux" onAction="#onWorks" maxWidth="Infinity"/>
+            <Label fx:id="kpiLabel"/>
+            <Label fx:id="queueLabel"/>
+            <Button fx:id="compareButton" text="Comparer les trois modes" onAction="#onCompare" maxWidth="Infinity"/>
+            <Button text="Exporter en CSV" onAction="#onExport" maxWidth="Infinity"/>
+        </VBox>
+    </right>
+</BorderPane>
