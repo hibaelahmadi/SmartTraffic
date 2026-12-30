@@ -4,6 +4,9 @@ import com.smarttraffic.model.vehicle.Bus;
 import com.smarttraffic.simulation.TrackedVehicle;
 import com.smarttraffic.model.light.FixedTimeStrategy;
 import com.smarttraffic.ai.SmartStrategy;
+import com.smarttraffic.ai.QLearningTrainer;
+import com.smarttraffic.ai.TrafficLearningPolicy;
+import com.smarttraffic.intelligent.learning.QLearningAgent;
 import com.smarttraffic.common.Direction;
 import com.smarttraffic.common.IntersectionState;
 import com.smarttraffic.common.LightState;
@@ -62,6 +65,7 @@ public class MainController {
     private IncidentType pendingType; // incident à placer au prochain clic
 
     private City city;
+    private QLearningAgent agent;
     private SimulationEngine engine;
     private double scale;
     private double originX;
@@ -70,7 +74,7 @@ public class MainController {
     @FXML
     private void initialize() {
         city = TestCities.simpleCrossroad();
-        modeBox.getItems().addAll("Classique", "Intelligent");
+        modeBox.getItems().addAll("Classique", "Intelligent", "Q-learning");
         modeBox.setValue("Classique");
         engine = createEngine();
         mapCanvas.setOnMouseClicked(e -> placeIncident(e.getX(), e.getY()));
@@ -171,6 +175,12 @@ public class MainController {
     private SimulationEngine createEngine() {
         Supplier<TrafficStrategy> strategy = "Intelligent".equals(modeBox.getValue())
                 ? SmartStrategy::new : FixedTimeStrategy::new;
+        if ("Q-learning".equals(modeBox.getValue())) {
+            if (agent == null) { // entraîné une seule fois
+                agent = QLearningTrainer.train(city, CityTrafficWorld.factory(0.32, 3.0), 10);
+            }
+            strategy = () -> new SmartStrategy(new TrafficLearningPolicy(agent));
+        }
         return new SimulationEngine(baseConfig().withStrategy(modeBox.getValue(), strategy),
                 CityTrafficWorld.factory(0.32, 3.0));
     }

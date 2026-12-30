@@ -8,6 +8,7 @@ import com.smarttraffic.intelligent.learning.TrafficState;
 
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Random;
 
 /**
  * Q-learning pour les décisions de durée aux intersections à deux axes.
@@ -15,9 +16,19 @@ import java.util.Optional;
  */
 public final class TrafficLearningPolicy {
     private final QLearningAgent agent;
+    private final Random exploration; // null : pas d'entraînement
+    private TrafficState lastState;
+    private TrafficAction lastAction;
+    private double lastWait;
 
     public TrafficLearningPolicy(QLearningAgent agent) {
+        this(agent, null);
+    }
+
+    /** Avec un générateur aléatoire, la politique explore et apprend. */
+    public TrafficLearningPolicy(QLearningAgent agent, Random exploration) {
         this.agent = Objects.requireNonNull(agent, "agent");
+        this.exploration = exploration;
     }
 
     public TrafficState observe(IntersectionState state, boolean northSouth) {
@@ -35,6 +46,9 @@ public final class TrafficLearningPolicy {
             return Optional.empty();
         }
         TrafficState observation = observe(state, northSouth);
+        if (exploration != null) {
+            return Optional.of(train(observation, totalWait(state)));
+        }
         return agent.hasState(observation)
                 ? Optional.of(agent.getBestAction(observation)) : Optional.empty();
     }
@@ -52,6 +66,20 @@ public final class TrafficLearningPolicy {
         TrafficState next = observe(after, nextNorthSouth);
         double reward = totalWait(before) - totalWait(after);
         agent.updateQValue(previous, action, reward, next, alpha, gamma);
+    }
+
+    /** Apprend de la décision précédente, puis choisit la suivante. */
+    private TrafficAction train(TrafficState current, double wait) {
+        if (lastState != null) {
+            agent.updateQValue(lastState, lastAction, lastWait - wait, current, 0.1, 0.9);
+        }
+        boolean explore = !agent.hasState(current) || exploration.nextDouble() < 0.2;
+        TrafficAction[] actions = TrafficAction.values();
+        lastAction = explore ? actions[exploration.nextInt(actions.length)]
+                : agent.getBestAction(current);
+        lastState = current;
+        lastWait = wait;
+        return lastAction;
     }
 
     private static int countBucket(IntersectionState state, Direction first, Direction second) {
@@ -72,3 +100,4 @@ public final class TrafficLearningPolicy {
         return total;
     }
 }
+
