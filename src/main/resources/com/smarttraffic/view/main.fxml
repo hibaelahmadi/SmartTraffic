@@ -30,7 +30,7 @@
             <Button text="Ajouter des travaux" onAction="#onWorks" maxWidth="Infinity"/>
             <Label fx:id="kpiLabel"/>
             <Label fx:id="queueLabel"/>
-            <Button fx:id="compareButton" text="Comparer les deux modes" onAction="#onCompare" maxWidth="Infinity"/>
+            <Button fx:id="compareButton" text="Comparer les trois modes" onAction="#onCompare" maxWidth="Infinity"/>
             <Button text="Exporter en CSV" onAction="#onExport" maxWidth="Infinity"/>
         </VBox>
     </right>
