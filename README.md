@@ -13,10 +13,10 @@ SmartTraffic est un projet académique de simulation et de gestion intelligente 
 
 ## Fonctionnalités
 * Simulation d'un carrefour avec voitures, bus et ambulances.
-* Feux en mode classique (durées fixes) ou intelligent (adaptatif).
+* Feux en mode classique (durées fixes), intelligent (adaptatif) ou Q-learning (agent entraîné au premier usage).
 * Démarrage, pause, réinitialisation et vitesse x1, x2 ou x5.
 * Accidents (voie fermée 60 s) et travaux (vitesse divisée par deux pendant 120 s).
-* Indicateurs en direct, comparaison graphique avec le mode classique et export CSV.
+* Indicateurs en direct, comparaison graphique des trois modes et export CSV.
 
 ## Modes de gestion des feux
 
@@ -24,7 +24,7 @@ SmartTraffic est un projet académique de simulation et de gestion intelligente 
 |---|---|
 | Classique | Vert fixe de 30 s et orange de 5 s par défaut. |
 | Intelligent | Adapte la durée du vert à la congestion et aux temps d'attente, entre 15 et 45 s. |
-| Q-learning | Version expérimentale étudiée localement. Son apprentissage en ligne reste à intégrer à l'interface de cette branche. |
+| Q-learning | Agent entraîné sur 10 heures simulées à sa première sélection, puis utilisé pour choisir la durée du vert. |
 
 Les stratégies intelligente et Q-learning conservent la priorité aux ambulances et la protection contre les attentes excessives.
 
@@ -43,7 +43,7 @@ mvn clean compile
 mvn javafx:run
 ```
 Cliquer sur **Démarrer**. Pour ajouter un incident, cliquer sur le bouton correspondant puis sur une voie.
-Le bouton **Comparer au mode classique** compare le mode intelligent au classique.
+Le bouton de comparaison superpose les courbes des modes classique, intelligent et Q-learning.
 
 ## Tests
 ```
@@ -53,17 +53,17 @@ mvn test
 ## Résultats
 Attente moyenne sur 1 h simulée (graine 42, axe Nord/Sud 3 fois plus chargé) :
 
-| Trafic | Classique | Intelligent | Évolution de l'attente |
+| Trafic | Classique | Intelligent | Q-learning |
 |---|---|---|---|
-| Fluide | 12,3 s | 15,1 s | +23 % |
-| Dense | 76,8 s | 20,6 s | -73 % |
-| Très dense | 295,1 s | 170,7 s | -42 % |
+| Fluide | 12,3 s | 15,1 s | 9,2 s |
+| Dense | 76,8 s | 20,6 s | 24,3 s |
+| Très dense | 295,1 s | 170,7 s | 216,6 s |
 
-Dans ce scénario, le mode adaptatif est nettement meilleur en trafic chargé, mais moins bon en trafic fluide.
-Les mesures du mode Q-learning en ligne et leurs limites sont présentées dans
-[les résultats comparatifs](docs/qlearning-results.md).
+Le mode intelligent donne la plus faible attente en trafic dense et très dense, le Q-learning en trafic fluide.
 
-![Comparaison en trafic dense](docs/comparaison.png)
+![Comparaison des trois modes](docs/comparaison.png)
+
+![Mode Q-learning](docs/qlearning.png)
 
 ## Incidents
 
