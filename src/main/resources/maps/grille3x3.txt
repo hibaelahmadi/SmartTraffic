@@ -1,0 +1,41 @@
+# Ville de test : grille de 3 x 3 intersections, 300 m entre chacune
+# Colonnes A, B, C (ouest -> est), lignes 1, 2, 3 (nord -> sud)
+# La ligne 2 est l'avenue principale (2 voies, 70 km/h)
+CITY Grille 3x3
+
+# Intersections : id x y (en metres)
+INTERSECTION A1 0 0
+INTERSECTION B1 300 0
+INTERSECTION C1 600 0
+INTERSECTION A2 0 300
+INTERSECTION B2 300 300
+INTERSECTION C2 600 300
+INTERSECTION A3 0 600
+INTERSECTION B3 300 600
+INTERSECTION C3 600 600
+
+# Rues horizontales : id a b voies km/h
+STREET h A1 B1 1 50
+STREET h B1 C1 1 50
+STREET h A2 B2 2 70
+STREET h B2 C2 2 70
+STREET h A3 B3 1 50
+STREET h B3 C3 1 50
+
+# Rues verticales
+STREET v A1 A2 1 50
+STREET v A2 A3 1 50
+STREET v B1 B2 1 50
+STREET v B2 B3 1 50
+STREET v C1 C2 1 50
+STREET v C2 C3 1 50
+
+# Batiments : id type x y largeur hauteur
+BUILDING bat1 HABITATION 50 50 200 200
+BUILDING bat2 BUREAU 350 50 200 200
+BUILDING hopital HOPITAL 50 350 200 200
+BUILDING bat4 COMMERCE 350 350 200 200
+
+# Parkings : id route position capacite
+PARKING P1 h_A1_B1 150 20
+PARKING P2 h_B3_C3 150 30
