@@ -16,7 +16,17 @@ SmartTraffic est un projet académique de simulation et de gestion intelligente 
 * Feux en mode classique (durées fixes) ou intelligent (adaptatif).
 * Démarrage, pause, réinitialisation et vitesse x1, x2 ou x5.
 * Accidents (voie fermée 60 s) et travaux (vitesse divisée par deux pendant 120 s).
-* Indicateurs en direct, comparaison graphique des deux modes et export CSV.
+* Indicateurs en direct, comparaison graphique avec le mode classique et export CSV.
+
+## Modes de gestion des feux
+
+| Mode | Fonctionnement |
+|---|---|
+| Classique | Vert fixe de 30 s et orange de 5 s par défaut. |
+| Intelligent | Adapte la durée du vert à la congestion et aux temps d'attente, entre 15 et 45 s. |
+| Q-learning | Version expérimentale étudiée localement. Son apprentissage en ligne reste à intégrer à l'interface de cette branche. |
+
+Les stratégies intelligente et Q-learning conservent la priorité aux ambulances et la protection contre les attentes excessives.
 
 ## Technologies
 Java 25 ou plus récent, Maven, JavaFX, JUnit, Git et GitHub.
@@ -33,6 +43,7 @@ mvn clean compile
 mvn javafx:run
 ```
 Cliquer sur **Démarrer**. Pour ajouter un incident, cliquer sur le bouton correspondant puis sur une voie.
+Le bouton **Comparer au mode classique** compare le mode intelligent au classique.
 
 ## Tests
 ```
@@ -48,7 +59,9 @@ Attente moyenne sur 1 h simulée (graine 42, axe Nord/Sud 3 fois plus chargé) :
 | Dense | 76,8 s | 20,6 s | -73 % |
 | Très dense | 295,1 s | 170,7 s | -42 % |
 
-Le mode intelligent est nettement meilleur en trafic chargé, mais moins bon en trafic fluide.
+Dans ce scénario, le mode adaptatif est nettement meilleur en trafic chargé, mais moins bon en trafic fluide.
+Les mesures du mode Q-learning en ligne et leurs limites sont présentées dans
+[les résultats comparatifs](docs/qlearning-results.md).
 
 ![Comparaison en trafic dense](docs/comparaison.png)
 
