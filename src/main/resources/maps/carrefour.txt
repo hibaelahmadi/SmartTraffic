@@ -1,0 +1,13 @@
+# Carrefour simple : une intersection centrale C reliee a N, S, E, W
+CITY Carrefour simple
+
+INTERSECTION C 200 200
+INTERSECTION N 200 0
+INTERSECTION S 200 400
+INTERSECTION E 400 200
+INTERSECTION W 0 200
+
+STREET nord N C 1 50
+STREET sud S C 1 50
+STREET est E C 1 50
+STREET ouest W C 1 50
