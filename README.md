@@ -1,4 +1,4 @@
-# 🚦 SmartTraffic
+#  SmartTraffic
 
 ## Présentation
 
@@ -59,4 +59,4 @@ mvn test
 
 ## État du projet
 
-🚧 En cours de développement.
+ En cours de développement.
