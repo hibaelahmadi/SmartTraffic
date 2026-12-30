@@ -66,6 +66,7 @@ public class MainController {
 
     private City city;
     private QLearningAgent agent;
+    private ComparisonResult qlResult;
     private SimulationEngine engine;
     private double scale;
     private double originX;
@@ -216,6 +217,9 @@ public class MainController {
         Task<ComparisonResult> task = new Task<>() {
             @Override
             protected ComparisonResult call() {
+                QLearningAgent trained = QLearningTrainer.train(city, CityTrafficWorld.factory(0.32, 3.0), 10);
+                qlResult = ComparisonRunner.compare(base, CityTrafficWorld.factory(0.32, 3.0),
+                        FixedTimeStrategy::new, () -> new SmartStrategy(new TrafficLearningPolicy(trained)), 3600);
                 return ComparisonRunner.compare(base, CityTrafficWorld.factory(0.32, 3.0),
                         FixedTimeStrategy::new, SmartStrategy::new, 3600);
             }
@@ -242,10 +246,11 @@ public class MainController {
         y.setLabel("Attente moyenne (s)");
         LineChart<Number, Number> chart = new LineChart<>(x, y);
         chart.setCreateSymbols(false);
-        chart.setTitle(String.format("Gain du mode intelligent : %+.0f %%",
-                result.waitImprovementPercent()));
+        chart.setTitle(String.format("Gain sur le classique : intelligent %+.0f %%, Q-learning %+.0f %%",
+                result.waitImprovementPercent(), qlResult.waitImprovementPercent()));
         chart.getData().add(series("Classique", result.classicHistory()));
         chart.getData().add(series("Intelligent", result.smartHistory()));
+        chart.getData().add(series("Q-learning", qlResult.smartHistory()));
         Stage stage = new Stage();
         stage.setTitle("Comparaison (1 h simulée, même graine)");
         stage.setScene(new Scene(chart, 800, 500));
